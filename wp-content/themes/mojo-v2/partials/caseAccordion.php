@@ -1,3 +1,8 @@
+<?php
+// Seulement les cases publiés : un case en brouillon (ex. ILGA EUROPE FR, #7884)
+// donnait un lien en 404 aux visiteurs.
+$items = $items ? array_values(array_filter((array) $items, fn($item) => get_post_status($item) === 'publish')) : [];
+?>
 <?php if ($items): ?>
 <div class="caseAccordion<?= isset($modifier) ? ' caseAccordion--'. $modifier : '' ?>">
     <?php foreach ($items as $item): ?>
