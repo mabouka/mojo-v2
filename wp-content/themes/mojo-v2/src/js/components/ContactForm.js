@@ -5,16 +5,16 @@ import gsap from "gsap";
 // les vues Barba contact / singlelead l'ajoutaient à l'ouverture de la page.
 // Chargé directement chez Google avec la clé de Contact Form 7 (window.recaptchaKey,
 // footer.php) : recaptcha.php codait sa propre clé en dur, et une clé différente
-// de celle de CF7 bloquait l'envoi. recaptcha.php reste le repli sans clé.
+// de celle de CF7 bloquait l'envoi ; il a été retiré le 15/12/2026. Sans clé
+// (reCAPTCHA coupé dans CF7), rien n'est chargé et le formulaire part sans jeton.
 let recaptchaLoading = null;
 function loadRecaptcha() {
     if (window.grecaptcha && window.grecaptcha.execute) return Promise.resolve();
+    if (!window.recaptchaKey) return Promise.resolve();
     if (!recaptchaLoading) {
         recaptchaLoading = new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = window.recaptchaKey
-                ? 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(window.recaptchaKey)
-                : window.location.origin + '/recaptcha.php';
+            script.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(window.recaptchaKey);
             script.async = true;
             script.onload = resolve;
             script.onerror = () => { recaptchaLoading = null; reject(); };
@@ -207,9 +207,15 @@ export default class Contactform {
             this._submitting = false;
             if (submit) submit.disabled = false;
             this.showError(document.documentElement.lang.startsWith('fr')
-                ? "Le message n'a pas pu être envoyé. Vérifiez votre connexion, puis réessayez."
-                : 'Your message could not be sent. Please check your connection and try again.');
+                ? "Le message n'a pas pu être envoyé. Vérifiez votre connexion, puis réessayez, ou écrivez-nous à hello@mojo-agency.org."
+                : 'Your message could not be sent. Please check your connection and try again, or email us at hello@mojo-agency.org.');
         };
+
+        // Sans clé reCAPTCHA (intégration coupée dans CF7) : envoi direct.
+        if (!window.recaptchaKey) {
+            this.form.submit();
+            return;
+        }
 
         loadRecaptcha().then(() => grecaptcha.ready(() => {
             // execute() lève une erreur synchrone si la clé est refusée : sans

@@ -152,11 +152,12 @@
 
 <?php 
     
-    $recaptcha = WPCF7_RECAPTCHA::get_instance()->get_sitekey();
+    // Clé reCAPTCHA de CF7 (vide si l'intégration est coupée ; la classe manque si CF7 est désactivé).
+    $recaptcha = class_exists('WPCF7_RECAPTCHA') ? (string) WPCF7_RECAPTCHA::get_instance()->get_sitekey() : '';
 ?>
 
 <script>
-    window.recaptchaKey = '<?= $recaptcha ?>';
+    window.recaptchaKey = <?= wp_json_encode($recaptcha) ?>;
 </script>
 <!-- Consentement (tarteaucitron, chargé en async dans le <head>).
      LinkedIn Insight est un service réglé sur tarteaucitron.io. Les autres sont
