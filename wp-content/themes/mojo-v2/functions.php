@@ -199,6 +199,12 @@ require_once('inc/caseFavorites.php');
  */
 require_once('inc/hardening.php');
 
+/**
+ * Formulaires de contact : pièces jointes à risque (html, svg, script…) refusées
+ * côté serveur, attributs autocomplete sur les champs.
+ */
+require_once('inc/contactForms.php');
+
 // llms.txt de Yoast : liens FR dans leur langue lors de la régénération hebdomadaire.
 require_once('inc/llmsTxt.php');
 
