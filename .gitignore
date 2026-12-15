@@ -23,3 +23,7 @@ node_modules/
 .claude/
 license.txt
 readme.html
+
+# Clés et sels de WordPress : propres à chaque serveur, jamais dans git (15/12/2026)
+wp-salt.php
+wp-salt-local.php

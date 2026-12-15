@@ -12,6 +12,6 @@ curl_setopt($ch, CURLOPT_HEADER, 0);
 curl_exec($ch);
 
 // close cURL resource, and free up system resources
-curl_close($ch);
+   // curl_close($ch);curl_close($ch);
 
 ?>
