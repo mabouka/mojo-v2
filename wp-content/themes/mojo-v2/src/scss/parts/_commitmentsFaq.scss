@@ -77,9 +77,38 @@
         
     }
 
+    // Titre de niveau 3 qui porte le bouton : aucun style propre (reset.scss).
+    &__itemHeading{
+        margin: 0;
+    }
+
+    // La question est un <button> : on retire le style natif pour garder le rendu
+    // de l'ancien <p> (police de %title30, texte à gauche, toute la largeur).
     &__itemTitle{
         @extend %title30;
+        display: block;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        color: inherit;
+        font-weight: inherit;
+        font-style: inherit;
+        letter-spacing: inherit;
+        text-align: inherit;
+        text-transform: none;
+        -webkit-appearance: none;
+        appearance: none;
+        cursor: pointer;
         margin-bottom: s(20 );
+
+        // Cadre au clavier seulement, comme les blocs dépliables (pageTemplate).
+        &:focus-visible{
+            outline: 2px solid color(blue);
+            outline-offset: 4px;
+        }
 
         &:after,
         &:before{

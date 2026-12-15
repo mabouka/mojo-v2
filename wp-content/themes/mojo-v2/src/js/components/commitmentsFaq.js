@@ -26,6 +26,9 @@ export default class CommitmentsFaq {
                 item.wrapper = element.querySelector('.commitmentsFaq__itemWrapper');
                 item.isActive = false;
                 items.push(item);
+                // Fermée : réponse hors du parcours Tab et des lecteurs d'écran (un lien
+                // dans une réponse repliée ne doit pas recevoir le focus sans se voir).
+                if (item.wrapper) item.wrapper.inert = true;
         });
 
         return items;
@@ -42,6 +45,8 @@ export default class CommitmentsFaq {
         item.el.classList.add('commitmentsFaq__item--active');
         let textHeight = item.text.offsetHeight;
         item.wrapper.style.maxHeight = textHeight + 'px';
+        item.wrapper.inert = false;
+        if (item.title) item.title.setAttribute('aria-expanded', 'true');
 
         item.isActive = true;
     }
@@ -50,6 +55,8 @@ export default class CommitmentsFaq {
         if(!item.isActive) return;
         item.el.classList.remove('commitmentsFaq__item--active');
         item.wrapper.style.maxHeight = '';
+        item.wrapper.inert = true;
+        if (item.title) item.title.setAttribute('aria-expanded', 'false');
         item.isActive = false;
     }
 
@@ -61,7 +68,8 @@ export default class CommitmentsFaq {
 
     // Clic sur le titre seulement : écouté sur tout l'item (réponse comprise),
     // un lien dans une réponse ouverte ne marchait pas et sélectionner du texte
-    // refermait la question.
+    // refermait la question. Le titre est un <button> : Entrée et Espace
+    // déclenchent ce même « click », rien à ajouter pour le clavier.
     setEvents() {
         this.items.forEach((item, index) =>{
             (item.title || item.el).addEventListener('click', (e) => { this.e_click(e, item, index)});

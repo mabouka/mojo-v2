@@ -14,9 +14,18 @@
 
                 <div class="commitmentsFaq__items">
                     <?php foreach ($items as $item): ?>
+                        <?php
+                        // Question = vrai bouton (Tab, Entrée, Espace, état annoncé) dans un titre
+                        // de niveau 3. Identifiant unique sur toute la page : la FAQ (/faq/) affiche
+                        // plusieurs fois ce partial. aria-expanded et inert sont tenus à jour par
+                        // src/js/components/commitmentsFaq.js (première question ouverte au chargement).
+                        $answerId = wp_unique_id('commitmentsFaq-answer-');
+                        ?>
                         <div class="commitmentsFaq__item">
-                            <p class="commitmentsFaq__itemTitle"><?= $item['title'] ?></p>
-                            <div class="commitmentsFaq__itemWrapper">
+                            <h3 class="commitmentsFaq__itemHeading">
+                                <button type="button" class="commitmentsFaq__itemTitle" aria-expanded="false" aria-controls="<?= esc_attr($answerId) ?>"><?= $item['title'] ?></button>
+                            </h3>
+                            <div class="commitmentsFaq__itemWrapper" id="<?= esc_attr($answerId) ?>">
                                 <div class="commitmentsFaq__itemText">
                                     <?= $item['text'] ?>
                                 </div>
