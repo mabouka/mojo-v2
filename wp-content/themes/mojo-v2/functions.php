@@ -194,6 +194,11 @@ require_once('inc/schema.php');
 
 require_once('inc/caseFavorites.php');
 
+/**
+ * Durcissement : route REST des comptes fermée aux visiteurs, en-têtes de cadre.
+ */
+require_once('inc/hardening.php');
+
 
 /*
  * Posttype
