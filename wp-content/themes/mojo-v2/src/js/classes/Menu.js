@@ -70,12 +70,12 @@ class MenuClass{
         this.syncExpanded();
     }
 
-    toggle() {
-        if(!this.isOpen) this.open();
+    toggle(byKeyboard = false) {
+        if(!this.isOpen) this.open(byKeyboard);
         else this.close();
     }
 
-    open() {
+    open(byKeyboard = false) {
         if(this.isOpen) return;
         document.body.classList.add('menuOpen');
         this.isOpen = true;
@@ -85,7 +85,8 @@ class MenuClass{
         this.returnFocus = document.activeElement;
         document.addEventListener('keydown', this.e_keydown, true);
         // Le menu glisse depuis le haut : focus sur le bouton de fermeture, sans faire défiler.
-        requestAnimationFrame(() => this.closeMenu.focus({ preventScroll: true }));
+        // Cadre de focus seulement si le menu a été ouvert au clavier (pas au clic).
+        requestAnimationFrame(() => this.closeMenu.focus({ preventScroll: true, focusVisible: byKeyboard }));
 
         window.lenis.stop();
     }
@@ -163,7 +164,8 @@ class MenuClass{
 
     e_clickopenMenu(e) {
         e.preventDefault();
-        this.toggle();
+        // detail = 0 : « clic » déclenché par Entrée ou Espace.
+        this.toggle(e.detail === 0);
     }
 
     e_clickClose(e) {
