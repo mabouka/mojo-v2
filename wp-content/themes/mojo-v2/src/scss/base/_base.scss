@@ -54,6 +54,26 @@ body{
     @include hidden();
 }
 
+// Cibles d'ancre rendues focalisables par le JS : pas de cadre autour de la zone entière.
+[tabindex="-1"]:focus {
+    outline: none;
+}
+
+// Lien d'évitement : caché, mais visible dès qu'il reçoit le focus au clavier.
+.gotocontent:focus {
+    position: fixed;
+    top: s(10);
+    left: s(10);
+    z-index: 10000;
+    padding: s(12) s(18);
+    background-color: color(dark);
+    color: color(pink);
+    font-size: s(16);
+    text-decoration: underline;
+    outline: 2px solid color(pink);
+    outline-offset: 2px;
+}
+
 .wrapper {
     position: relative;
     margin: 0 auto;

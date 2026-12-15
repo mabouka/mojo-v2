@@ -41,7 +41,7 @@
                                             </picture>
                                             <div class="featuredCases__galleryItemHover darkSection">
                                                 <span class="btn btn--light btn--mini">
-                                                    <?= __('See case', 'mj'); ?>
+                                                    <?= __('See case', 'mj'); ?><span class="sro"> – <?= esc_html(get_the_title($case)); ?></span>
                                                 </span>
                                             </div>
                                         </figure>

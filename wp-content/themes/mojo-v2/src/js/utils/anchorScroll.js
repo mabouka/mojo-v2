@@ -23,5 +23,10 @@ export default function initAnchorScroll() {
         // Durée selon la distance (1 à 3 s), comme les anciens 1 / 1,5 / 3 s.
         const distance = Math.abs(target.getBoundingClientRect().top);
         window.lenis.scrollTo(target, { duration: Math.min(3, Math.max(1, distance / 1500)) });
+
+        // Le focus suit le défilement (lien « Aller au contenu », sommaires) : au clavier,
+        // la touche Tab repart de la cible et non du haut de la page.
+        if (!target.matches('a[href], button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
     }, true);
 }
