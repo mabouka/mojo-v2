@@ -6,8 +6,8 @@
 // sélecteurs du type « body #tarteaucitronRoot.tarteaucitronSize-popup div#… » :
 // l'identifiant répété (#tarteaucitronRoot#tarteaucitronRoot) l'emporte sur eux
 // quel que soit le format choisi sur tarteaucitron.io.
-// Ne pas toucher à « display » du bandeau : tarteaucitron l'affiche et le
-// masque par un style en ligne.
+// Ne pas forcer « display » du bandeau (!important) : tarteaucitron l'affiche
+// et le masque par un style en ligne.
 
 $tac-bg: #161a1c;
 $tac-text: #ebf3f6;
@@ -20,6 +20,35 @@ $tac-separator: #222a30;
 $tac-footer: #0c0e0f;
 $tac-gutter: 24px;
 $tac-footer-height: 37px;
+
+// CLS : tarteaucitron (réglé « bodyPosition: top ») insère sa racine en tête
+// du <body> dès que ses scripts sont là, sans attendre sa feuille de style.
+// Si la feuille arrive après (une mesure PageSpeed sur deux ou trois), la
+// racine, sans style, s'affiche dans le flux (2 300 px de texte sur mobile) et
+// pousse toute la page d'un écran, puis la rend à l'arrivée de la feuille :
+// deux décalages de 1,00 (CLS 2,00). On pose ici, dans base.css qui est chargé
+// avant le premier affichage, l'état final que donne sa feuille :
+// - racine hors du flux (mêmes valeurs que sa feuille) et sans hauteur : tout
+//   ce qui est affiché est en position fixe, la racine mesure déjà 0 px ;
+//   overflow masque le contenu pas encore stylé (sans couper les éléments
+//   fixes, dont le bloc conteneur est la fenêtre) ;
+// - bandeau en position fixe et masqué, comme dans sa feuille : il apparaît
+//   d'emblée à sa place (style en ligne de tarteaucitron), sans glisser.
+html body #tarteaucitronRoot#tarteaucitronRoot {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
+    height: 0;
+    overflow: hidden;
+    overflow: clip;
+}
+
+html body #tarteaucitronRoot#tarteaucitronRoot div#tarteaucitronAlertBig {
+    position: fixed;
+    display: none;
+}
 
 html body #tarteaucitronRoot#tarteaucitronRoot div#tarteaucitronAlertBig {
     top: auto !important;
