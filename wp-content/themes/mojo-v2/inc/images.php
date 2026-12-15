@@ -284,3 +284,92 @@ if (!is_admin() && !(defined('REST_REQUEST') && REST_REQUEST) && !(defined('WP_C
         return array_values(array_intersect($sizes, mojoAcfImageSizes()));
     });
 }
+
+/**
+ * get_field() allégé pour un répéteur dont les images n'affichent que quelques
+ * tailles (logos des carrousels, listes de Our clients). ACF prépare pour chaque
+ * image un tableau complet (les 29 tailles ci-dessus, titre, légende, auteur…) :
+ * 79 ms pour les 17 logos de l'accueil hors cache, mesuré le 15/12/2026. Ici, la
+ * valeur brute (ID des images) est lue, puis seules les tailles demandées sont
+ * calculées : 10 ms, même HTML. Le tableau garde la forme de celui d'ACF (ID, id,
+ * title, alt, url, width, height, mime_type, sizes[taille], sizes[taille-width],
+ * sizes[taille-height]) ; les autres sous-champs passent par le formatage d'ACF.
+ * ?mojo-acf-sizes=all revient au get_field() d'origine, pour comparer.
+ */
+function mojoAcfRows($selector, array $sizes, $postId = false)
+{
+    if (isset($_GET['mojo-acf-sizes']) || !function_exists('acf_get_field')) {
+        return get_field($selector, $postId);
+    }
+    $rows = get_field($selector, $postId, false);
+    if (!is_array($rows) || !$rows) {
+        return get_field($selector, $postId);
+    }
+
+    $postId = acf_get_valid_post_id($postId);
+    $fields = [];
+    $images = [];
+    foreach ($rows as $row) {
+        if (!is_array($row)) continue;
+        foreach ($row as $key => $value) {
+            $fields[$key] ??= acf_get_field($key);
+            $f = $fields[$key];
+            if ($f && $f['type'] === 'image' && ($f['return_format'] ?? '') === 'array' && is_numeric($value)) {
+                $images[] = (int) $value;
+            }
+        }
+    }
+    if ($images) _prime_post_caches(array_unique($images), false, true);
+
+    // Nom complet du répéteur, pour nommer chaque sous-champ comme ACF
+    // (« ourclient_logos_3_url ») : ACF garde la valeur formatée sous ce nom, et
+    // un nom sans numéro de ligne rendrait la 1re ligne pour toutes les autres.
+    $parent = acf_get_field($selector, $postId);
+    $prefix = $parent ? $parent['name'] : $selector;
+
+    $out = [];
+    foreach (array_values($rows) as $i => $row) {
+        if (!is_array($row)) continue;
+        $item = [];
+        foreach ($row as $key => $value) {
+            $f = $fields[$key];
+            if (!$f) continue;
+            $name = $f['_name'] ?? $f['name'];
+            if ($f['type'] === 'image' && ($f['return_format'] ?? '') === 'array') {
+                $item[$name] = is_numeric($value) ? mojoAcfLightImage((int) $value, $sizes) : false;
+            } else {
+                $f['name'] = $prefix . '_' . $i . '_' . $name;
+                $item[$name] = acf_format_value($value, $postId, $f);
+            }
+        }
+        $out[] = $item;
+    }
+    return $out;
+}
+
+/** Tableau d'image au format d'ACF, réduit aux tailles demandées. */
+function mojoAcfLightImage($id, array $sizes)
+{
+    $post = get_post($id);
+    if (!$post || $post->post_type !== 'attachment') return false;
+    // Adresse et dimensions de l'original comme ACF (taille « full » : couvre les SVG).
+    $full  = wp_get_attachment_image_src($id, 'full') ?: [wp_get_attachment_url($id), 0, 0];
+    $image = [
+        'ID'        => $id,
+        'id'        => $id,
+        'title'     => $post->post_title,
+        'alt'       => get_post_meta($id, '_wp_attachment_image_alt', true),
+        'url'       => $full[0],
+        'width'     => $full[1],
+        'height'    => $full[2],
+        'mime_type' => $post->post_mime_type,
+        'sizes'     => [],
+    ];
+    foreach ($sizes as $size) {
+        $src = wp_get_attachment_image_src($id, $size);
+        $image['sizes'][$size]             = $src ? $src[0] : $image['url'];
+        $image['sizes'][$size . '-width']  = $src ? $src[1] : $image['width'];
+        $image['sizes'][$size . '-height'] = $src ? $src[2] : $image['height'];
+    }
+    return $image;
+}

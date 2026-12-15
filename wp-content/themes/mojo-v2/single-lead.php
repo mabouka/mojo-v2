@@ -25,7 +25,7 @@
 
     <?php
     getPartial('leadLogos', [
-        'logos' => get_field('logos'),
+        'logos' => mojoAcfRows('logos', ['logo', 'logo@2x']),
     ]);
     ?>
 

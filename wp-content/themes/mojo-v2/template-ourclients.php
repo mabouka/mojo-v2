@@ -15,7 +15,7 @@ get_header();
 
         getPartial('clientTypology', [
             'title'          => get_field('typo_title'),
-            'items'          => get_field('typo_items'),
+            'items'          => mojoAcfRows('typo_items', ['imagesslider', 'imagesslider@2x']),
         ]);
 
         
@@ -38,7 +38,7 @@ get_header();
         getPartial('clientHover', [
             'title'          => get_field('client_title'),
             'image'          => get_field('client_image'),
-            'clients'        => get_field('client_items'),
+            'clients'        => mojoAcfRows('client_items', ['twoImages', 'twoImages@2x']),
         ]); 
 
         

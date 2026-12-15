@@ -40,7 +40,7 @@
         "title"     => get_field('ourclient_title'),
         "text"      => get_field('ourclient_text'),
         "clients"   => get_field('ourclient_clients'),
-        "logos"     => get_field('ourclient_logos')
+        "logos"     => mojoAcfRows('ourclient_logos', ['logo', 'logo@2x'])
     ]);
 
     getPartial('video', [
