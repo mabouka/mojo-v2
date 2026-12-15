@@ -199,6 +199,9 @@ require_once('inc/caseFavorites.php');
  */
 require_once('inc/hardening.php');
 
+// llms.txt de Yoast : liens FR dans leur langue lors de la régénération hebdomadaire.
+require_once('inc/llmsTxt.php');
+
 
 /*
  * Posttype
